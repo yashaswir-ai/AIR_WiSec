@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIR-WiSec | Cyber Defense</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Courier+New&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>AIR-WiSec <span style="font-size: 0.5em; color: var(--text-secondary);">// AUTOMATED INTRUSION
+                RESPONSE</span></h1>
+
+        <div class="security-switch-container">
+            <label class="switch">
+                <input type="checkbox" id="security-switch" checked>
+                <span class="slider round"></span>
+            </label>
+            <label for="security-switch" style="font-family: var(--font-mono); color: var(--accent-color);">SYSTEM
+                SECURITY: <span id="security-status-text">ENABLED</span></label>
+        </div>
+
+        <div class="content-wrapper">
+            <main>
+                <div class="card" id="graph-card">
+                    <h2>THREAT MONITOR</h2>
+                    <div id="graph-container">
+                        <canvas id="attackGraph"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div id="log-container">
+                        <h2>SYSTEM LOGS</h2>
+                        <div id="log-box">
+                        </div>
+                        <button id="clear-logs-btn">CLEAR LOGS</button>
+                    </div>
+                </div>
+            </main>
+
+            <aside>
+                <!-- Radar Chart Removed -->
+
+                <div class="card">
+                    <div id="status-and-controls-container">
+                        <h2>NETWORK STATUS</h2>
+                        <p>ESSID: <span id="current-essid" style="color: var(--accent-color);">N/A</span></p>
+                        <p>BSSID: <span id="current-bssid" style="font-family: var(--font-mono);">N/A</span></p>
+                        <p>CHANNEL: <span id="current-channel">N/A</span></p>
+                        <p>STATUS: <span id="monitoring-status">N/A</span></p>
+                        <button id="start-monitoring-btn">INITIATE MONITORING</button>
+                        <button id="stop-monitoring-btn" class="delete-btn">TERMINATE MONITORING</button>
+                    </div>
+                </div>
+
+                <!-- Current Network Control Status -->
+                <div class="card">
+                    <h2>ROUTER CONTROL</h2>
+                    <div id="network-control-info">
+                        <p><strong>TARGET:</strong> <span id="control-essid">N/A</span></p>
+                        <p id="control-ip-row" style="display:none;"><strong>IP:</strong> <span
+                                id="control-ip">N/A</span>
+                        </p>
+                        <p id="control-user-row" style="display:none;"><strong>USER:</strong> <span
+                                id="control-user">N/A</span></p>
+                        <p id="control-wifi-pass-row" style="display:none;"><strong>WIFI PASS:</strong> <span
+                                id="control-wifi-pass" style="color: var(--accent-color);">N/A</span></p>
+                        <p><strong>ACCESS:</strong> <span id="control-status" class="status-badge">N/A</span></p>
+                        <p id="control-message">System ready for deployment.</p>
+
+                        <div id="router-actions">
+                            <button id="add-current-router-btn" class="action-btn" style="display:none;">CONFIGURE
+                                ROUTER</button>
+                            <button id="change-wifi-password-btn" class="action-btn" style="display:none;">CHANGE WIFI
+                                PASSWORD</button>
+                            <button id="edit-current-router-btn" class="action-btn" style="display:none;">EDIT
+                                CONFIG</button>
+                            <button id="delete-current-router-btn" class="action-btn delete-btn"
+                                style="display:none;">DELETE CONFIG</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyword Manager Card -->
+                <div class="card">
+                    <div id="keyword-manager-button-container">
+                        <h2>KEYWORDS</h2>
+                        <button id="keyword-manager-btn">MANAGE KEYWORDS</button>
+                    </div>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <p style="font-size: 0.8em; color: var(--text-secondary);">VERSION: <span
+                            id="app-version">1.0.0</span>
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="router-credentials-popup" class="popup">
+        <div class="popup-content">
+            <span class="close-btn">&times;</span>
+            <h2>ROUTER CREDENTIALS</h2>
+            <input type="hidden" id="router-id-input">
+            <input type="text" id="essid-input" placeholder="ESSID">
+            <input type="text" id="router-ip-input" placeholder="ROUTER IP">
+            <input type="text" id="username-input" placeholder="USERNAME">
+            <input type="password" id="password-input" placeholder="PASSWORD">
+            <button id="save-router-credentials-btn">SAVE CONFIG</button>
+        </div>
+    </div>
+
+    <div id="change-password-popup" class="popup">
+        <div class="popup-content">
+            <span class="close-btn">&times;</span>
+            <h2>CHANGE WIFI PASSWORD</h2>
+            <p class="info-text">This will update the router configuration.</p>
+            <input type="password" id="new-wifi-password-input" placeholder="NEW PASSWORD">
+            <button id="confirm-change-password-btn">EXECUTE CHANGE</button>
+            <button id="generate-password-btn">GENERATE RANDOM</button>
+        </div>
+    </div>
+
+    <div id="keyword-manager-popup" class="popup">
+        <div class="popup-content">
+            <span class="close-btn">&times;</span>
+            <h2>KEYWORD MANAGER</h2>
+            <div class="add-keyword-form">
+                <input type="text" id="new-keyword-input" placeholder="NEW KEYWORD">
+                <button id="add-keyword-btn">ADD</button>
+            </div>
+            <div id="keyword-list" class="keyword-list">
+            </div>
+            <div class="popup-actions">
+                <button id="clear-keywords-btn" class="delete-btn">CLEAR ALL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-keyword-popup" class="popup">
+        <div class="popup-content">
+            <span class="close-btn">&times;</span>
+            <h2>EDIT KEYWORD</h2>
+            <input type="hidden" id="edit-keyword-id">
+            <input type="text" id="edit-keyword-input" placeholder="KEYWORD">
+            <button id="save-keyword-btn">UPDATE</button>
+        </div>
+    </div>
+
+
+
+    <script src="{{ url_for('static', filename='script.js') }}?v=5"></script>
+</body>
+
+</html>
